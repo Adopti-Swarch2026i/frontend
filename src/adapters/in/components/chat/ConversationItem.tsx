@@ -1,0 +1,60 @@
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import type { Conversation } from "@/domain/entities/Conversation";
+import { formatDistanceToNow, cn } from "@/lib/utils";
+
+interface ConversationItemProps {
+  conversation: Conversation;
+  isActive: boolean;
+  currentUserId: string;
+  onClick: () => void;
+}
+
+export function ConversationItem({
+  conversation,
+  isActive,
+  currentUserId,
+  onClick,
+}: ConversationItemProps) {
+  const otherName =
+    conversation.participantNames.find(
+      (_, i) => conversation.participantIds[i] !== currentUserId
+    ) ?? "Usuario";
+
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "w-full flex items-center gap-3 p-3 rounded-lg text-left transition-colors hover:bg-accent",
+        isActive && "bg-accent"
+      )}
+    >
+      <Avatar>
+        <AvatarFallback>{otherName.charAt(0).toUpperCase()}</AvatarFallback>
+      </Avatar>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between">
+          <span className="font-medium text-sm truncate">{otherName}</span>
+          {conversation.lastMessage && (
+            <span className="text-xs text-muted-foreground">
+              {formatDistanceToNow(conversation.lastMessage.timestamp)}
+            </span>
+          )}
+        </div>
+        {conversation.lastMessage && (
+          <p className="text-xs text-muted-foreground truncate">
+            {conversation.lastMessage.content}
+          </p>
+        )}
+      </div>
+      {conversation.unreadCount > 0 && (
+        <Badge
+          variant="default"
+          className="h-5 w-5 flex items-center justify-center rounded-full p-0 text-xs"
+        >
+          {conversation.unreadCount}
+        </Badge>
+      )}
+    </button>
+  );
+}
