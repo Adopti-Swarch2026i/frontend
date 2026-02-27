@@ -19,15 +19,20 @@ const mapFirebaseUser = (firebaseUser: FirebaseUser): User => ({
   photoURL: firebaseUser.photoURL ?? undefined,
 });
 
+function requireAuth() {
+  if (!auth) throw new Error("Firebase Auth not initialized. Set VITE_FIREBASE_API_KEY in .env");
+  return auth;
+}
+
 export class FirebaseAuthAdapter implements AuthRepository {
   async signInWithEmail(email: string, password: string): Promise<User> {
-    const credential = await signInWithEmailAndPassword(auth, email, password);
+    const credential = await signInWithEmailAndPassword(requireAuth(), email, password);
     return mapFirebaseUser(credential.user);
   }
 
   async signInWithGoogle(): Promise<User> {
     const provider = new GoogleAuthProvider();
-    const credential = await signInWithPopup(auth, provider);
+    const credential = await signInWithPopup(requireAuth(), provider);
     return mapFirebaseUser(credential.user);
   }
 
@@ -37,7 +42,7 @@ export class FirebaseAuthAdapter implements AuthRepository {
     displayName: string
   ): Promise<User> {
     const credential = await createUserWithEmailAndPassword(
-      auth,
+      requireAuth(),
       email,
       password
     );
@@ -46,22 +51,22 @@ export class FirebaseAuthAdapter implements AuthRepository {
   }
 
   async signOut(): Promise<void> {
-    await signOut(auth);
+    await signOut(requireAuth());
   }
 
   getCurrentUser(): User | null {
-    const user = auth.currentUser;
+    const user = auth?.currentUser;
     return user ? mapFirebaseUser(user) : null;
   }
 
   async getIdToken(): Promise<string | null> {
-    const user = auth.currentUser;
+    const user = auth?.currentUser;
     if (!user) return null;
     return user.getIdToken();
   }
 
   onAuthStateChanged(callback: (user: User | null) => void): () => void {
-    return firebaseOnAuthStateChanged(auth, (firebaseUser) => {
+    return firebaseOnAuthStateChanged(requireAuth(), (firebaseUser) => {
       callback(firebaseUser ? mapFirebaseUser(firebaseUser) : null);
     });
   }

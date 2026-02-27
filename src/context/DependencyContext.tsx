@@ -2,6 +2,9 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { AuthRepository } from "@/domain/ports/out/AuthRepository";
 import type { PetRepository } from "@/domain/ports/out/PetRepository";
 import type { ChatRepository } from "@/domain/ports/out/ChatRepository";
+import { MockAuthAdapter } from "@/adapters/out/mock/MockAuthAdapter";
+import { MockPetAdapter } from "@/adapters/out/mock/MockPetAdapter";
+import { MockChatAdapter } from "@/adapters/out/mock/MockChatAdapter";
 import { FirebaseAuthAdapter } from "@/adapters/out/firebase/FirebaseAuthAdapter";
 import { PetApiAdapter } from "@/adapters/out/api/PetApiAdapter";
 import { ChatGraphQLAdapter } from "@/adapters/out/graphql/ChatGraphQLAdapter";
@@ -19,18 +22,33 @@ interface Dependencies {
 
 const DependencyContext = createContext<Dependencies | null>(null);
 
-export function DependencyProvider({ children }: { children: ReactNode }) {
-  const deps = useMemo<Dependencies>(() => {
-    const stompClient = createStompClient();
+const isMockMode = !import.meta.env.VITE_FIREBASE_API_KEY;
+
+function createDependencies(): Dependencies {
+  if (isMockMode) {
+    console.info(
+      "[PetFinder] Modo demo activo. Configura .env con Firebase para modo produccion."
+    );
     return {
-      authRepository: new FirebaseAuthAdapter(),
-      petRepository: new PetApiAdapter(axiosInstance),
-      chatRepository: new ChatCompositeAdapter(
-        new ChatGraphQLAdapter(apolloClient),
-        new ChatWebSocketAdapter(stompClient)
-      ),
+      authRepository: new MockAuthAdapter(),
+      petRepository: new MockPetAdapter(),
+      chatRepository: new MockChatAdapter(),
     };
-  }, []);
+  }
+
+  const stompClient = createStompClient();
+  return {
+    authRepository: new FirebaseAuthAdapter(),
+    petRepository: new PetApiAdapter(axiosInstance),
+    chatRepository: new ChatCompositeAdapter(
+      new ChatGraphQLAdapter(apolloClient),
+      new ChatWebSocketAdapter(stompClient)
+    ),
+  };
+}
+
+export function DependencyProvider({ children }: { children: ReactNode }) {
+  const deps = useMemo<Dependencies>(() => createDependencies(), []);
 
   return (
     <DependencyContext.Provider value={deps}>

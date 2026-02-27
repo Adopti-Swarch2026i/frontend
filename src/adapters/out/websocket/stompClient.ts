@@ -12,7 +12,7 @@ export function createStompClient(): Client {
     heartbeatIncoming: 4000,
     heartbeatOutgoing: 4000,
     beforeConnect: async () => {
-      const user = auth.currentUser;
+      const user = auth?.currentUser;
       if (user) {
         const token = await user.getIdToken();
         client.connectHeaders = { Authorization: `Bearer ${token}` };

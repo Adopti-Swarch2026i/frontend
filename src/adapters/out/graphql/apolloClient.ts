@@ -8,7 +8,7 @@ const httpLink = createHttpLink({
 });
 
 const authLink = setContext(async (_, { headers }) => {
-  const user = auth.currentUser;
+  const user = auth?.currentUser;
   const token = user ? await user.getIdToken() : null;
   return {
     headers: {
