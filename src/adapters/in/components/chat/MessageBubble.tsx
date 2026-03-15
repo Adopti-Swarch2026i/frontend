@@ -13,13 +13,13 @@ export function MessageBubble({ message, isOwn }: MessageBubbleProps) {
   });
 
   return (
-    <div className={cn("flex", isOwn ? "justify-end" : "justify-start")}>
+    <div className={cn("flex animate-scale-in", isOwn ? "justify-end" : "justify-start")}>
       <div
         className={cn(
           "max-w-[70%] rounded-2xl px-4 py-2",
           isOwn
-            ? "bg-primary text-primary-foreground rounded-br-md"
-            : "bg-muted rounded-bl-md"
+            ? "bg-primary/90 text-primary-foreground rounded-br-md"
+            : "bg-secondary rounded-bl-md"
         )}
       >
         {!isOwn && (

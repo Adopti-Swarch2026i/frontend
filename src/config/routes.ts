@@ -1,7 +1,9 @@
+
 export const ROUTES = {
+  LANDING: "/",
   LOGIN: "/login",
   REGISTER: "/register",
-  DASHBOARD: "/",
+  DASHBOARD: "/dashboard",
   PET_DETAIL: "/pets/:id",
   CREATE_REPORT: "/report/new",
   CHAT: "/chat",

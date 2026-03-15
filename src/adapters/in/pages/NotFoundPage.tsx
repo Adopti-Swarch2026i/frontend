@@ -1,23 +1,27 @@
 import { Link } from "react-router-dom";
-import { Home } from "lucide-react";
+import { PawPrint, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
 
 export function NotFoundPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center space-y-4">
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="text-center space-y-6 animate-fade-in-up">
+        <PawPrint className="h-20 w-20 text-muted-foreground/50 mx-auto animate-bounce-gentle" />
         <h1 className="text-6xl font-bold text-muted-foreground">404</h1>
-        <h2 className="text-xl font-semibold">Pagina no encontrada</h2>
-        <p className="text-muted-foreground">
-          La pagina que buscas no existe o fue movida.
+        <h2 className="text-xl font-semibold">Esta pagina se perdio...</h2>
+        <p className="text-muted-foreground max-w-sm mx-auto">
+          No pudimos encontrar la pagina que buscas, pero no te preocupes,
+          podemos ayudarte a volver.
         </p>
-        <Link to={ROUTES.DASHBOARD}>
-          <Button className="gap-2">
-            <Home className="h-4 w-4" />
-            Ir al inicio
+        <div className="flex justify-center gap-3">
+          <Button asChild className="gap-2">
+            <Link to={ROUTES.LANDING}>
+              <Home className="h-4 w-4" />
+              Ir al inicio
+            </Link>
           </Button>
-        </Link>
+        </div>
       </div>
     </div>
   );

@@ -23,15 +23,21 @@ export function PetGrid({ pets, loading }: PetGridProps) {
       <EmptyState
         title="No se encontraron mascotas"
         description="Intenta ajustar los filtros o crea un nuevo reporte"
-        icon={<PawPrint size={48} />}
+        icon={<PawPrint size={48} className="animate-bounce-gentle" />}
       />
     );
   }
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {pets.map((pet) => (
-        <PetCard key={pet.id} pet={pet} />
+      {pets.map((pet, i) => (
+        <div
+          key={pet.id}
+          className="animate-scale-in"
+          style={{ animationDelay: `${i * 80}ms`, animationFillMode: "both" }}
+        >
+          <PetCard pet={pet} />
+        </div>
       ))}
     </div>
   );

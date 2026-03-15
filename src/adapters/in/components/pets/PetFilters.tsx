@@ -9,7 +9,7 @@ interface PetFiltersProps {
 
 export function PetFilters({ filters, onChange }: PetFiltersProps) {
   return (
-    <div className="flex flex-col sm:flex-row gap-3 p-4 bg-muted/50 rounded-lg">
+    <div className="flex flex-col sm:flex-row gap-3 p-4 bg-muted/50 rounded-xl animate-fade-in">
       <div className="relative flex-1">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
@@ -24,7 +24,7 @@ export function PetFilters({ filters, onChange }: PetFiltersProps) {
 
       <div className="flex gap-2">
         <select
-          className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-10 rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
           value={filters.status ?? "all"}
           onChange={(e) =>
             onChange({
@@ -42,7 +42,7 @@ export function PetFilters({ filters, onChange }: PetFiltersProps) {
         </select>
 
         <select
-          className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-10 rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
           value={filters.species ?? "all"}
           onChange={(e) =>
             onChange({

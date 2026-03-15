@@ -25,8 +25,8 @@ export function ConversationItem({
     <button
       onClick={onClick}
       className={cn(
-        "w-full flex items-center gap-3 p-3 rounded-lg text-left transition-colors hover:bg-accent",
-        isActive && "bg-accent"
+        "w-full flex items-center gap-3 p-3 rounded-xl text-left transition-all duration-200 hover:bg-accent/50 hover:shadow-sm",
+        isActive && "bg-accent/60 shadow-sm"
       )}
     >
       <Avatar>

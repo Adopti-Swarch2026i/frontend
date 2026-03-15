@@ -1,4 +1,4 @@
-import { MapPin, Calendar, User, Phone } from "lucide-react";
+import { MapPin, Calendar, User, Phone, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -21,7 +21,7 @@ export function PetDetailView({ pet, onContact }: PetDetailViewProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       <div className="space-y-4">
-        <div className="aspect-square rounded-lg overflow-hidden bg-muted">
+        <div className="aspect-square rounded-xl overflow-hidden bg-muted shadow-lg">
           <img
             src={pet.imageUrls[0] ?? "/placeholder-pet.svg"}
             alt={pet.name}
@@ -42,7 +42,7 @@ export function PetDetailView({ pet, onContact }: PetDetailViewProps) {
         )}
       </div>
 
-      <Card>
+      <Card className="animate-fade-in-up">
         <CardContent className="p-6 space-y-4">
           <div className="flex items-start justify-between">
             <div>
@@ -119,7 +119,12 @@ export function PetDetailView({ pet, onContact }: PetDetailViewProps) {
             )}
           </div>
 
-          <Button onClick={onContact} className="w-full" size="lg">
+          <Button
+            onClick={onContact}
+            className="w-full gap-2 bg-accent text-accent-foreground hover:bg-accent/90"
+            size="lg"
+          >
+            <Heart className="h-4 w-4" />
             Contactar al {pet.status === "lost" ? "dueno" : "reportante"}
           </Button>
         </CardContent>

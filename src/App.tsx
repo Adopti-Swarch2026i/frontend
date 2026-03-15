@@ -5,6 +5,7 @@ import { AppLayout } from "@/adapters/in/components/layout/AppLayout";
 import { LoginPage } from "@/adapters/in/pages/LoginPage";
 import { RegisterPage } from "@/adapters/in/pages/RegisterPage";
 import { DashboardPage } from "@/adapters/in/pages/DashboardPage";
+import LandingPage from "@/pages/LandingPage";
 import { PetDetailPage } from "@/adapters/in/pages/PetDetailPage";
 import { CreateReportPage } from "@/adapters/in/pages/CreateReportPage";
 import { ChatPage } from "@/adapters/in/pages/ChatPage";
@@ -19,6 +20,7 @@ export default function App() {
         <DependencyProvider>
           <AuthProvider>
             <Routes>
+              <Route path={ROUTES.LANDING} element={<LandingPage />} />
               <Route path={ROUTES.LOGIN} element={<LoginPage />} />
               <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
               <Route element={<AppLayout />}>

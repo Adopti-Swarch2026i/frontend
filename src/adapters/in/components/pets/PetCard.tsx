@@ -19,13 +19,17 @@ const speciesLabels: Record<string, string> = {
 export function PetCard({ pet }: PetCardProps) {
   return (
     <Link to={`/pets/${pet.id}`}>
-      <Card className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
+      <Card className="overflow-hidden rounded-xl hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer border-border/50">
         <div className="aspect-square relative overflow-hidden">
           <img
             src={pet.imageUrls[0] ?? "/placeholder-pet.svg"}
             alt={pet.name}
             className="object-cover w-full h-full"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = "/placeholder-pet.svg";
+            }}
           />
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/20 to-transparent" />
           <div className="absolute top-2 left-2">
             <StatusBadge status={pet.status} />
           </div>
