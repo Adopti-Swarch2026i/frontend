@@ -137,6 +137,9 @@ export class MockPetAdapter implements PetRepository {
           p.description.toLowerCase().includes(term)
       );
     }
+    if (filters?.reporterId) {
+      result = result.filter((p) => p.reporterId === filters.reporterId);
+    }
     return result;
   }
 
@@ -158,7 +161,7 @@ export class MockPetAdapter implements PetRepository {
       age: input.age,
       description: input.description,
       status: input.status,
-      imageUrls: [],
+      imageUrls: input.images.map((file) => URL.createObjectURL(file)),
       location: input.location,
       city: input.city,
       date: input.date,

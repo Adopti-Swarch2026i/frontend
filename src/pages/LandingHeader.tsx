@@ -46,14 +46,9 @@ export default function LandingHeader() {
               <Link to={ROUTES.DASHBOARD}>Ir al Dashboard</Link>
             </Button>
           ) : (
-            <>
-              <Button variant="outline" asChild>
-                <Link to={ROUTES.LOGIN}>Iniciar sesion</Link>
+            <Button asChild>
+                <Link to={ROUTES.LOGIN}>Iniciar sesión</Link>
               </Button>
-              <Button asChild>
-                <Link to={ROUTES.REGISTER}>Registrarse</Link>
-              </Button>
-            </>
           )}
         </div>
 
@@ -92,14 +87,9 @@ export default function LandingHeader() {
                   <Link to={ROUTES.DASHBOARD}>Ir al Dashboard</Link>
                 </Button>
               ) : (
-                <>
-                  <Button variant="outline" asChild>
-                    <Link to={ROUTES.LOGIN}>Iniciar sesion</Link>
-                  </Button>
-                  <Button asChild>
-                    <Link to={ROUTES.REGISTER}>Registrarse</Link>
-                  </Button>
-                </>
+                <Button asChild>
+                  <Link to={ROUTES.LOGIN}>Iniciar sesión</Link>
+                </Button>
               )}
             </div>
           </div>

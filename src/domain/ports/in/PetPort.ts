@@ -6,6 +6,7 @@ export interface PetFilters {
   species?: string;
   city?: string;
   search?: string;
+  reporterId?: string;
 }
 
 export interface PetStats {

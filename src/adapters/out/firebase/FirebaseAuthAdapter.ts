@@ -8,7 +8,7 @@ import {
   updateProfile,
 } from "firebase/auth";
 import { auth } from "./firebaseConfig";
-import type { AuthRepository } from "@/domain/ports/out/AuthRepository";
+import type { AuthRepository, ProfileUpdate } from "@/domain/ports/out/AuthRepository";
 import type { User } from "@/domain/entities/User";
 import type { User as FirebaseUser } from "firebase/auth";
 
@@ -52,6 +52,13 @@ export class FirebaseAuthAdapter implements AuthRepository {
 
   async signOut(): Promise<void> {
     await signOut(requireAuth());
+  }
+
+  async updateProfile(data: ProfileUpdate): Promise<User> {
+    const user = requireAuth().currentUser;
+    if (!user) throw new Error("No hay usuario autenticado");
+    await updateProfile(user, { displayName: data.displayName });
+    return mapFirebaseUser(user);
   }
 
   getCurrentUser(): User | null {

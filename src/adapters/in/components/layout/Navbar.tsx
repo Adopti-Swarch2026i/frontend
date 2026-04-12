@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PawPrint, MessageCircle, LogOut, User, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -11,70 +11,79 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/adapters/in/hooks/useAuth";
 import { ROUTES } from "@/config/routes";
-import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const navLinks = [
-    { label: "Dashboard", path: ROUTES.DASHBOARD, icon: PawPrint },
+    { label: "Mascotas", path: ROUTES.DASHBOARD, icon: PawPrint },
     { label: "Reportar", path: ROUTES.CREATE_REPORT, icon: Plus },
     { label: "Chat", path: ROUTES.CHAT, icon: MessageCircle },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 animate-fade-in">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="container flex h-16 items-center justify-between">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-8">
           <Link
             to={ROUTES.DASHBOARD}
-            className="flex items-center gap-2 font-bold text-lg"
+            className="flex items-center gap-2 font-heading text-lg font-bold text-foreground"
           >
-            <PawPrint className="h-6 w-6 text-primary hover:animate-heartbeat transition-transform" />
+            <PawPrint className="h-5 w-5 text-primary" />
             PetFinder
           </Link>
           <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <Link key={link.path} to={link.path}>
-                <Button
-                  variant={
-                    location.pathname === link.path ? "default" : "ghost"
-                  }
-                  size="sm"
-                  className={cn("gap-2")}
-                >
-                  <link.icon className="h-4 w-4" />
-                  {link.label}
-                </Button>
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = location.pathname === link.path;
+              return (
+                <Link key={link.path} to={link.path}>
+                  <Button
+                    variant={isActive ? "secondary" : "ghost"}
+                    size="sm"
+                    className="gap-1.5 cursor-pointer"
+                  >
+                    <link.icon className="h-4 w-4" />
+                    {link.label}
+                  </Button>
+                </Link>
+              );
+            })}
           </nav>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <ThemeToggle />
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="gap-2">
-                  <Avatar className="h-8 w-8">
+                <Button variant="ghost" size="sm" className="gap-2 cursor-pointer">
+                  <Avatar className="h-7 w-7">
                     <AvatarImage src={user.photoURL} alt={user.displayName} />
-                    <AvatarFallback>
+                    <AvatarFallback className="text-xs">
                       {user.displayName?.charAt(0)?.toUpperCase() ?? "U"}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="hidden md:inline">{user.displayName}</span>
+                  <span className="hidden md:inline text-xs font-medium">
+                    {user.displayName}
+                  </span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem className="gap-2">
+                <DropdownMenuItem
+                  onClick={() => navigate(ROUTES.PROFILE)}
+                  className="gap-2 cursor-pointer"
+                >
                   <User className="h-4 w-4" />
                   Perfil
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={logout} className="gap-2">
+                <DropdownMenuItem
+                  onClick={async () => { await logout(); navigate(ROUTES.LANDING); }}
+                  className="gap-2 cursor-pointer"
+                >
                   <LogOut className="h-4 w-4" />
-                  Cerrar sesion
+                  Cerrar sesión
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

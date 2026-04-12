@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { PetDetailView } from "@/adapters/in/components/pets/PetDetailView";
 import { LoadingSpinner } from "@/adapters/in/components/shared/LoadingSpinner";
 import { usePets } from "@/adapters/in/hooks/usePets";
@@ -26,31 +25,40 @@ export function PetDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-12">
-        <LoadingSpinner size={40} />
+      <div className="flex justify-center py-20">
+        <LoadingSpinner size={32} />
       </div>
     );
   }
 
   if (!pet) {
     return (
-      <div className="text-center py-12">
-        <h2 className="text-xl font-semibold">Mascota no encontrada</h2>
-        <Link to={ROUTES.DASHBOARD}>
-          <Button variant="link">Volver al dashboard</Button>
+      <div className="py-20 text-center">
+        <h2 className="font-heading text-2xl font-bold text-foreground">
+          Mascota no encontrada
+        </h2>
+        <Link
+          to={ROUTES.DASHBOARD}
+          className="inline-flex items-center gap-1 mt-4 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Volver
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <Link to={ROUTES.DASHBOARD}>
-        <Button variant="ghost" className="gap-2">
-          <ArrowLeft className="h-4 w-4" />
-          Volver al dashboard
-        </Button>
+    <div className="animate-fade-in">
+      {/* Back link */}
+      <Link
+        to={ROUTES.DASHBOARD}
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6 cursor-pointer"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Volver
       </Link>
+
       <PetDetailView pet={pet} onContact={handleContact} />
     </div>
   );

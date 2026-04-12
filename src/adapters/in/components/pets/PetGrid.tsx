@@ -12,7 +12,7 @@ interface PetGridProps {
 export function PetGrid({ pets, loading }: PetGridProps) {
   if (loading) {
     return (
-      <div className="flex justify-center py-12">
+      <div className="flex justify-center py-16">
         <LoadingSpinner size={40} />
       </div>
     );
@@ -23,18 +23,18 @@ export function PetGrid({ pets, loading }: PetGridProps) {
       <EmptyState
         title="No se encontraron mascotas"
         description="Intenta ajustar los filtros o crea un nuevo reporte"
-        icon={<PawPrint size={48} className="animate-bounce-gentle" />}
+        icon={<PawPrint size={48} className="text-muted-foreground/40" />}
       />
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {pets.map((pet, i) => (
         <div
           key={pet.id}
           className="animate-scale-in"
-          style={{ animationDelay: `${i * 80}ms`, animationFillMode: "both" }}
+          style={{ animationDelay: `${i * 60}ms`, animationFillMode: "both" }}
         >
           <PetCard pet={pet} />
         </div>

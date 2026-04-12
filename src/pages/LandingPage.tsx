@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { SplineScene } from "@/components/ui/spline-scene";
+import { Spotlight } from "@/components/ui/spotlight";
 import { GifPlaceholder } from "@/components/ui/GifPlaceholder";
 import { useInView } from "@/hooks/useInView";
 import { ROUTES } from "@/config/routes";
@@ -132,23 +134,29 @@ export default function LandingPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <LandingHeader />
 
-      {/* Hero */}
+      {/* Hero — 3D Interactive */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-secondary/30 to-background paw-bg-pattern" />
+        <Spotlight
+          className="-top-40 left-0 md:left-60 md:-top-20"
+          fill="hsl(152 45% 48% / 0.15)"
+        />
+
         <div className="container relative py-20 md:py-32">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground animate-fade-in-up">
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            {/* Left content */}
+            <div className="space-y-6 relative z-10">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground animate-fade-in-up leading-tight">
                 Ayudamos a reunir mascotas con sus familias
               </h1>
-              <p className="text-lg text-muted-foreground max-w-lg animate-fade-in-up delay-100" style={{ animationFillMode: "both" }}>
+              <p className="text-lg text-muted-foreground max-w-lg animate-fade-in-up" style={{ animationDelay: "100ms", animationFillMode: "both" }}>
                 PetFinder es la plataforma comunitaria donde puedes reportar
                 mascotas perdidas, encontrar animales y conectar con personas que
                 quieren ayudar.
               </p>
-              <div className="flex flex-wrap gap-3 animate-fade-in-up delay-200" style={{ animationFillMode: "both" }}>
+              <div className="flex flex-wrap gap-3 animate-fade-in-up" style={{ animationDelay: "200ms", animationFillMode: "both" }}>
                 <Button size="lg" asChild className="gap-2">
-                  <Link to={ROUTES.REGISTER}>
+                  <Link to={ROUTES.LOGIN}>
                     Reportar Mascota
                     <ArrowRight className="h-4 w-4" />
                   </Link>
@@ -157,7 +165,7 @@ export default function LandingPage() {
                   <Link to={ROUTES.LOGIN}>Explorar Reportes</Link>
                 </Button>
               </div>
-              <div className="flex gap-6 pt-2 animate-fade-in-up delay-300" style={{ animationFillMode: "both" }}>
+              <div className="flex gap-6 pt-2 animate-fade-in-up" style={{ animationDelay: "300ms", animationFillMode: "both" }}>
                 <div className="flex items-center gap-2">
                   <HeartHandshake className="h-5 w-5 text-primary" />
                   <span className="text-sm font-medium">500+ Reunidos</span>
@@ -168,12 +176,15 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
-            <div className="animate-float">
-              <GifPlaceholder
-                label="GIF de mascota feliz"
-                className="max-w-md mx-auto"
+
+            {/* Right — 3D scene */}
+            <figure className="relative h-[350px] md:h-[450px]">
+              <SplineScene
+                scene="https://prod.spline.design/a6X8xKJqX2WPq0Er/scene.splinecode"
+                className="w-full h-full scale-[2.2]"
+                style={{ transformOrigin: "center 60%" }}
               />
-            </div>
+            </figure>
           </div>
         </div>
       </section>
@@ -348,13 +359,10 @@ export default function LandingPage() {
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Button size="lg" asChild className="gap-2">
-                <Link to={ROUTES.REGISTER}>
-                  Registrate Gratis
+                <Link to={ROUTES.LOGIN}>
+                  Comenzar Ahora
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link to={ROUTES.LOGIN}>Ver Reportes</Link>
               </Button>
             </div>
           </AnimatedSection>
@@ -403,12 +411,7 @@ export default function LandingPage() {
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
                   <Link to={ROUTES.LOGIN} className="hover:text-foreground transition-colors">
-                    Iniciar sesion
-                  </Link>
-                </li>
-                <li>
-                  <Link to={ROUTES.REGISTER} className="hover:text-foreground transition-colors">
-                    Registrarse
+                    Iniciar sesión
                   </Link>
                 </li>
               </ul>

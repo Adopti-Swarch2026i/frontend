@@ -16,13 +16,21 @@ export function CreateReportPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Reportar Mascota</h1>
+    <main className="space-y-8 animate-fade-in">
+      <header className="space-y-2">
+        <h1 className="font-heading text-3xl md:text-4xl font-bold text-foreground leading-tight">
+          Reportar mascota
+        </h1>
+        <p className="text-muted-foreground text-sm md:text-base max-w-lg">
+          Completa el formulario para publicar un reporte de mascota perdida o encontrada.
+        </p>
+      </header>
+
       <ReportForm
         onSubmit={handleSubmit}
         onCancel={() => navigate(ROUTES.DASHBOARD)}
         loading={loading}
       />
-    </div>
+    </main>
   );
 }
