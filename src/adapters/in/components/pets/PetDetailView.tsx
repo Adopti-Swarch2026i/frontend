@@ -2,6 +2,7 @@ import { MapPin, Calendar, User, Phone, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { CircularGallery } from "@/components/ui/circular-gallery";
 import { StatusBadge } from "./StatusBadge";
 import type { Pet } from "@/domain/entities/Pet";
 
@@ -45,37 +46,17 @@ export function PetDetailView({ pet, onContact }: PetDetailViewProps) {
   const contactLabel =
     pet.status === "lost" ? "Contactar al dueño" : "Contactar al reportante";
 
+  const galleryImages = (pet.imageUrls.length > 0 ? pet.imageUrls : ["/placeholder-pet.svg"]).map(
+    (url, i) => ({ src: url, alt: `Foto ${i + 1} de ${pet.name}` })
+  );
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-      {/* ── Gallery ────────────────────────────────────────── */}
-      <div className="space-y-3">
-        <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-muted shadow-lg">
-          <img
-            src={pet.imageUrls[0] ?? "/placeholder-pet.svg"}
-            alt={`Foto de ${pet.name}, ${speciesLabel}`}
-            className="object-cover w-full h-full"
-          />
-        </div>
-        {pet.imageUrls.length > 1 && (
-          <div className="grid grid-cols-4 gap-2">
-            {pet.imageUrls.slice(1).map((url, i) => (
-              <div
-                key={i}
-                className="aspect-square rounded-lg overflow-hidden bg-muted"
-              >
-                <img
-                  src={url}
-                  alt={`Foto adicional ${i + 2} de ${pet.name}`}
-                  className="object-cover w-full h-full"
-                />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+    <div className="space-y-8">
+      {/* ── Gallery (centered top) ─────────────────────────── */}
+      <CircularGallery images={galleryImages} />
 
       {/* ── Info card ──────────────────────────────────────── */}
-      <Card className="animate-fade-in-up shadow-sm">
+      <Card className="animate-fade-in-up shadow-sm max-w-2xl mx-auto">
         <CardContent className="p-6 space-y-5">
           {/* Header */}
           <div className="flex items-start justify-between gap-3">
@@ -176,3 +157,5 @@ export function PetDetailView({ pet, onContact }: PetDetailViewProps) {
     </div>
   );
 }
+
+export default PetDetailView;
