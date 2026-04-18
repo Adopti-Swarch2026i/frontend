@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { PawPrint } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { GifPlaceholder } from "@/components/ui/GifPlaceholder";
+import ScrollMorphHero from "@/components/ui/scroll-morph-hero";
 import { GoogleSignInButton } from "@/adapters/in/components/auth/GoogleSignInButton";
 import { useAuth } from "@/adapters/in/hooks/useAuth";
 import { ROUTES } from "@/config/routes";
@@ -28,16 +28,8 @@ export function LoginPage() {
 
   return (
     <main className="min-h-screen flex">
-      <section className="hidden lg:flex flex-1 items-center justify-center bg-secondary/30 relative overflow-hidden animate-slide-in-left">
-        <div className="absolute inset-0 paw-bg-pattern" aria-hidden="true" />
-        <div className="relative text-center space-y-6 p-8">
-          <GifPlaceholder label="GIF de mascota" className="w-64 h-64 mx-auto" />
-          <h2 className="text-3xl font-bold">Adopti</h2>
-          <p className="text-muted-foreground max-w-sm">
-            Ayuda a reunir mascotas perdidas con sus familias. Reporta, busca y
-            conecta con tu comunidad.
-          </p>
-        </div>
+      <section className="hidden lg:flex flex-1 relative overflow-hidden">
+        <ScrollMorphHero />
       </section>
 
       <section className="flex-1 flex items-center justify-center p-8">
