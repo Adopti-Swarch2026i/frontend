@@ -1,8 +1,17 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { AlertTriangle, SearchCheck, MapPin, Clock, ImagePlus, X, CircleAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  SearchCheck,
+  MapPin,
+  Clock,
+  ImagePlus,
+  X,
+  CircleAlert,
+  PartyPopper,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +26,7 @@ const reportSchema = z.object({
   color: z.string().min(1, "Color requerido"),
   age: z.string(),
   description: z.string().min(10, "Mínimo 10 caracteres"),
-  status: z.enum(["lost", "found"]),
+  status: z.enum(["lost", "found", "reunited"]),
   location: z.string().min(1, "Ubicación requerida"),
   city: z.string().min(1, "Ciudad requerida"),
   date: z.string().min(1, "Fecha requerida"),
@@ -26,10 +35,20 @@ const reportSchema = z.object({
 
 type ReportFormData = z.infer<typeof reportSchema>;
 
+export interface ReportFormInitialData
+  extends Partial<Omit<CreateReportInput, "images" | "imageUrls">> {
+  imageUrls?: string[];
+}
+
 interface ReportFormProps {
   onSubmit: (data: CreateReportInput) => Promise<void>;
   onCancel: () => void;
   loading?: boolean;
+  mode?: "create" | "edit";
+  initialData?: ReportFormInitialData;
+  submitLabel?: string;
+  submittingLabel?: string;
+  allowReunited?: boolean;
 }
 
 const speciesLabels: Record<string, string> = {
@@ -43,6 +62,14 @@ const selectClass =
   "flex h-10 w-full rounded-sm border border-input bg-background px-3 py-2 text-sm " +
   "text-foreground ring-offset-background cursor-pointer transition-colors " +
   "hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+const MAX_IMAGES = 5;
+
+interface ImageItem {
+  src: string;
+  remote: boolean;
+  file?: File;
+}
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
@@ -66,7 +93,6 @@ function LivePreview({ data, imagePreviews }: { data: ReportFormData; imagePrevi
       <article className="relative overflow-hidden rounded-sm bg-muted aspect-[3/4]">
         <StatusStrip status={data.status} />
 
-        {/* Image or placeholder */}
         {previewImage && (
           <img
             src={previewImage}
@@ -76,12 +102,10 @@ function LivePreview({ data, imagePreviews }: { data: ReportFormData; imagePrevi
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-        {/* Status */}
         <div className="absolute top-3 left-3 z-10">
           <StatusBadge status={data.status} />
         </div>
 
-        {/* Content */}
         <div className="absolute bottom-0 left-0 right-0 p-4 z-10">
           <h3 className="font-display text-2xl font-bold text-white leading-tight">
             {data.name || "Nombre de mascota"}
@@ -121,7 +145,26 @@ function LivePreview({ data, imagePreviews }: { data: ReportFormData; imagePrevi
   );
 }
 
-export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
+function toDateInputValue(value?: string): string {
+  if (!value) return new Date().toISOString().split("T")[0];
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value.slice(0, 10);
+  return d.toISOString().split("T")[0];
+}
+
+export function ReportForm({
+  onSubmit,
+  onCancel,
+  loading,
+  mode = "create",
+  initialData,
+  submitLabel,
+  submittingLabel,
+  allowReunited,
+}: ReportFormProps) {
+  const isEdit = mode === "edit";
+  const reunitedEnabled = allowReunited ?? isEdit;
+
   const {
     register,
     handleSubmit,
@@ -130,25 +173,44 @@ export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
   } = useForm<ReportFormData>({
     resolver: zodResolver(reportSchema),
     defaultValues: {
-      status: "lost",
-      species: "dog",
-      breed: "",
-      age: "",
-      date: new Date().toISOString().split("T")[0],
+      name: initialData?.name ?? "",
+      species: initialData?.species ?? "dog",
+      breed: initialData?.breed ?? "",
+      color: initialData?.color ?? "",
+      age: initialData?.age ?? "",
+      description: initialData?.description ?? "",
+      status: initialData?.status ?? "lost",
+      location: initialData?.location ?? "",
+      city: initialData?.city ?? "",
+      date: toDateInputValue(initialData?.date),
+      contactPhone: initialData?.contactPhone ?? "",
     },
   });
 
   const watchedData = useWatch({ control }) as ReportFormData;
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
+
+  const [images, setImages] = useState<ImageItem[]>(
+    (initialData?.imageUrls ?? []).map((url) => ({ src: url, remote: true })),
+  );
   const [imageError, setImageError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
+  useEffect(() => {
+    return () => {
+      images.forEach((img) => {
+        if (!img.remote) URL.revokeObjectURL(img.src);
+      });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const previews = images.map((img) => img.src);
+
   const scrollToFirstError = useCallback(() => {
     if (!formRef.current) return;
     const firstInvalid = formRef.current.querySelector<HTMLElement>(
-      '[aria-invalid="true"], [role="alert"]'
+      '[aria-invalid="true"], [role="alert"]',
     );
     firstInvalid?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, []);
@@ -158,37 +220,36 @@ export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
       const files = Array.from(e.target.files ?? []);
       if (files.length === 0) return;
 
-      const newFiles = [...imageFiles, ...files].slice(0, 5);
-      setImageFiles(newFiles);
+      setImages((prev) => {
+        const room = MAX_IMAGES - prev.length;
+        const accepted = files.slice(0, Math.max(0, room));
+        const added: ImageItem[] = accepted.map((file) => ({
+          src: URL.createObjectURL(file),
+          remote: false,
+          file,
+        }));
+        return [...prev, ...added];
+      });
+
       setImageError(null);
       setSubmitError(null);
-
-      const newPreviews = newFiles.map((f) => URL.createObjectURL(f));
-      setImagePreviews((prev) => {
-        prev.forEach((url) => URL.revokeObjectURL(url));
-        return newPreviews;
-      });
       e.target.value = "";
     },
-    [imageFiles],
+    [],
   );
 
-  const removeImage = useCallback(
-    (index: number) => {
-      const newFiles = imageFiles.filter((_, i) => i !== index);
-      setImageFiles(newFiles);
-      if (newFiles.length === 0) setImageError("Agrega al menos una foto");
-
-      setImagePreviews((prev) => {
-        URL.revokeObjectURL(prev[index]);
-        return prev.filter((_, i) => i !== index);
-      });
-    },
-    [imageFiles],
-  );
+  const removeImage = useCallback((index: number) => {
+    setImages((prev) => {
+      const target = prev[index];
+      if (target && !target.remote) URL.revokeObjectURL(target.src);
+      const next = prev.filter((_, i) => i !== index);
+      if (next.length === 0) setImageError("Agrega al menos una foto");
+      return next;
+    });
+  }, []);
 
   const handleFormSubmit = async (data: ReportFormData) => {
-    if (imageFiles.length === 0) {
+    if (images.length === 0) {
       setImageError("Agrega al menos una foto");
       setSubmitError("Agrega al menos una foto para publicar el reporte.");
       scrollToFirstError();
@@ -196,27 +257,36 @@ export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
     }
     setImageError(null);
     setSubmitError(null);
-    await onSubmit({ ...data, images: imageFiles });
+
+    const newFiles = images.filter((i) => !i.remote && i.file).map((i) => i.file as File);
+    const keptUrls = images.filter((i) => i.remote).map((i) => i.src);
+
+    await onSubmit({
+      ...data,
+      images: newFiles,
+      imageUrls: keptUrls,
+    });
   };
 
   const handleInvalidSubmit = (fieldErrors: Record<string, unknown>) => {
     const errorCount = Object.keys(fieldErrors).length;
     setSubmitError(
-      `Hay ${errorCount} campo${errorCount !== 1 ? "s" : ""} con errores. Revisa el formulario.`
+      `Hay ${errorCount} campo${errorCount !== 1 ? "s" : ""} con errores. Revisa el formulario.`,
     );
     requestAnimationFrame(scrollToFirstError);
   };
 
+  const defaultSubmit = isEdit ? "Guardar cambios" : "Publicar reporte";
+  const defaultSubmitting = isEdit ? "Guardando..." : "Publicando...";
+
   return (
     <section className="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-16">
-      {/* ── Left: Form (60%) ──────────────────────────────── */}
       <form
         ref={formRef}
         onSubmit={handleSubmit(handleFormSubmit, handleInvalidSubmit)}
         className="lg:col-span-3 space-y-10"
         noValidate
       >
-        {/* Status */}
         <fieldset className="space-y-4">
           <legend className="font-display text-2xl font-bold text-foreground">
             Tipo de reporte
@@ -272,10 +342,36 @@ export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
                 </p>
               </div>
             </label>
+            {reunitedEnabled && (
+              <label
+                className={`flex items-center gap-3 p-4 border-2 rounded-sm cursor-pointer transition-all ${
+                  watchedData.status === "reunited"
+                    ? "border-[hsl(var(--status-reunited))] bg-[hsl(var(--status-reunited-bg))]"
+                    : "border-border hover:border-border/80"
+                }`}
+              >
+                <input type="radio" value="reunited" {...register("status")} className="sr-only" />
+                <PartyPopper
+                  className="h-5 w-5 shrink-0"
+                  style={{
+                    color:
+                      watchedData.status === "reunited"
+                        ? "hsl(var(--status-reunited))"
+                        : "hsl(var(--muted-foreground))",
+                  }}
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-semibold text-sm">Mascota reunida</p>
+                  <p className="text-xs text-muted-foreground">
+                    La mascota ya fue reunida con su familia
+                  </p>
+                </div>
+              </label>
+            )}
           </div>
         </fieldset>
 
-        {/* Pet info */}
         <div className="space-y-5">
           <h2 className="font-display text-2xl font-bold text-foreground">
             La mascota
@@ -316,17 +412,19 @@ export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
           </div>
         </div>
 
-        {/* Images */}
         <div className="space-y-5">
           <h2 className="font-display text-2xl font-bold text-foreground">
             Fotos
           </h2>
           <div className="space-y-3">
-            {imagePreviews.length > 0 && (
+            {images.length > 0 && (
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-                {imagePreviews.map((src, i) => (
-                  <div key={i} className="relative aspect-square rounded-lg overflow-hidden bg-muted group">
-                    <img src={src} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
+                {images.map((img, i) => (
+                  <div
+                    key={`${img.src}-${i}`}
+                    className="relative aspect-square rounded-lg overflow-hidden bg-muted group"
+                  >
+                    <img src={img.src} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => removeImage(i)}
@@ -344,9 +442,9 @@ export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
             >
               <ImagePlus className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
               <span className="text-sm text-muted-foreground">
-                {imagePreviews.length === 0
+                {previews.length === 0
                   ? "Haz click para subir fotos"
-                  : `${imagePreviews.length}/5 fotos — click para agregar más`}
+                  : `${previews.length}/${MAX_IMAGES} fotos — click para agregar más`}
               </span>
               <input
                 type="file"
@@ -354,14 +452,13 @@ export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
                 multiple
                 className="sr-only"
                 onChange={handleImageChange}
-                disabled={imagePreviews.length >= 5}
+                disabled={previews.length >= MAX_IMAGES}
               />
             </label>
             <FieldError message={imageError ?? undefined} />
           </div>
         </div>
 
-        {/* Location */}
         <div className="space-y-5">
           <h2 className="font-display text-2xl font-bold text-foreground">
             Ubicación
@@ -380,7 +477,6 @@ export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
           </div>
         </div>
 
-        {/* Details */}
         <div className="space-y-5">
           <h2 className="font-display text-2xl font-bold text-foreground">
             Detalles
@@ -404,7 +500,6 @@ export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
           </div>
         </div>
 
-        {/* Actions */}
         <footer className="space-y-3 pt-4 border-t border-border">
           {submitError && (
             <aside
@@ -420,15 +515,16 @@ export function ReportForm({ onSubmit, onCancel, loading }: ReportFormProps) {
               Cancelar
             </Button>
             <Button type="submit" disabled={loading} className="flex-1">
-              {loading ? "Publicando..." : "Publicar reporte"}
+              {loading
+                ? submittingLabel ?? defaultSubmitting
+                : submitLabel ?? defaultSubmit}
             </Button>
           </nav>
         </footer>
       </form>
 
-      {/* ── Right: Live preview (40%) ─────────────────────── */}
       <aside className="hidden lg:block lg:col-span-2">
-        <LivePreview data={watchedData} imagePreviews={imagePreviews} />
+        <LivePreview data={watchedData} imagePreviews={previews} />
       </aside>
     </section>
   );

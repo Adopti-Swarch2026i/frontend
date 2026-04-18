@@ -1,6 +1,7 @@
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import type { PetFilters as PetFiltersType } from "@/domain/ports/in/PetPort";
+import type { PetStatus } from "@/domain/entities/Pet";
 
 interface PetFiltersProps {
   filters: PetFiltersType;
@@ -55,13 +56,14 @@ export function PetFilters({ filters, onChange }: PetFiltersProps) {
                 status:
                   e.target.value === "all"
                     ? undefined
-                    : (e.target.value as "lost" | "found"),
+                    : (e.target.value as PetStatus),
               })
             }
           >
             <option value="all">Todos los estados</option>
             <option value="lost">Perdidas</option>
             <option value="found">Encontradas</option>
+            <option value="reunited">Reunidas</option>
           </select>
 
           <label htmlFor="filter-species" className="sr-only">

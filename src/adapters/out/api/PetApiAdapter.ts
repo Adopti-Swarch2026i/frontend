@@ -1,7 +1,7 @@
 import type { AxiosInstance } from "axios";
 import type { PetRepository } from "@/domain/ports/out/PetRepository";
 import type { Pet } from "@/domain/entities/Pet";
-import type { PetFilters } from "@/domain/ports/in/PetPort";
+import type { PaginatedPets, PetFilters } from "@/domain/ports/in/PetPort";
 import type {
   CreateReportInput,
   UpdateReportInput,
@@ -68,18 +68,25 @@ function mapReportToPet(report: BackendReport): Pet {
 export class PetApiAdapter implements PetRepository {
   constructor(private http: AxiosInstance) {}
 
-  async findAll(filters?: PetFilters): Promise<Pet[]> {
-    const params: Record<string, string> = {};
+  async findAll(filters?: PetFilters): Promise<PaginatedPets> {
+    const params: Record<string, string | number> = {};
     if (filters?.status) params.status = filters.status;
     if (filters?.species) params.type = filters.species;
     if (filters?.city) params.city = filters.city;
     if (filters?.search) params.search = filters.search;
     if (filters?.reporterId) params.owner_id = filters.reporterId;
+    if (filters?.page) params.page = filters.page;
+    if (filters?.pageSize) params.page_size = filters.pageSize;
 
     const { data } = await this.http.get<PaginatedResponse>("/pets", {
       params,
     });
-    return data.results.map(mapReportToPet);
+    return {
+      results: data.results.map(mapReportToPet),
+      total: data.total,
+      page: data.page,
+      pageSize: data.page_size,
+    };
   }
 
   async findById(id: string): Promise<Pet> {
@@ -109,9 +116,10 @@ export class PetApiAdapter implements PetRepository {
   }
 
   async update(input: UpdateReportInput): Promise<Pet> {
-    const { id, images, ...rest } = input;
+    const { id, images, imageUrls: keptUrls, ...rest } = input;
 
-    const imageUrls = images?.length ? await this.uploadImages(images) : [];
+    const newUrls = images?.length ? await this.uploadImages(images) : [];
+    const imageUrls = [...(keptUrls ?? []), ...newUrls];
 
     const body = {
       name: rest.name,

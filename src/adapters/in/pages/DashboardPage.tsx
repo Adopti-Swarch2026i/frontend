@@ -8,17 +8,36 @@ import { PetFilters } from "@/adapters/in/components/pets/PetFilters";
 import { usePets } from "@/adapters/in/hooks/usePets";
 import { ROUTES } from "@/config/routes";
 import type { PetFilters as PetFiltersType } from "@/domain/ports/in/PetPort";
+import type { PetStats } from "@/domain/usecases/pets/GetPetStatsUseCase";
+
+const PAGE_SIZE = 12;
 
 export function DashboardPage() {
-  const { pets, loading, listPets } = usePets();
+  const { pets, total, loading, listPets, getStats } = usePets();
   const [filters, setFilters] = useState<PetFiltersType>({});
+  const [page, setPage] = useState(1);
+  const [stats, setStats] = useState<PetStats | null>(null);
 
   useEffect(() => {
-    listPets(filters);
-  }, [filters, listPets]);
+    listPets({ ...filters, page, pageSize: PAGE_SIZE });
+  }, [filters, page, listPets]);
 
-  const lostCount = pets.filter((p) => p.status === "lost").length;
-  const foundCount = pets.filter((p) => p.status === "found").length;
+  const handleFiltersChange = (next: PetFiltersType) => {
+    setPage(1);
+    setFilters(next);
+  };
+
+  useEffect(() => {
+    getStats().then((s) => {
+      if (s) setStats(s);
+    });
+  }, [getStats]);
+
+  const lostCount = stats?.totalLost ?? 0;
+  const foundCount = stats?.totalFound ?? 0;
+  const reunitedCount = stats?.totalReunited ?? 0;
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const fallbackItems: SliderItem[] = [
     { imageUrl: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&fit=crop", petId: "", name: "Perro" },
@@ -57,8 +76,8 @@ export function DashboardPage() {
               Juntos podemos ayudar a reunir familias con sus mascotas.
             </p>
 
-            {!loading && pets.length > 0 && (
-              <div className="flex items-center gap-4 pt-1">
+            {stats && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
                 <span
                   className="text-sm font-semibold"
                   style={{ color: "hsl(var(--status-lost))" }}
@@ -74,6 +93,19 @@ export function DashboardPage() {
                 >
                   {foundCount} {foundCount === 1 ? "encontrada" : "encontradas"}
                 </span>
+                {reunitedCount > 0 && (
+                  <>
+                    <span className="text-muted-foreground/40" aria-hidden="true">
+                      ·
+                    </span>
+                    <span
+                      className="text-sm font-semibold"
+                      style={{ color: "hsl(var(--status-reunited))" }}
+                    >
+                      {reunitedCount} {reunitedCount === 1 ? "reunida" : "reunidas"}
+                    </span>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -90,8 +122,35 @@ export function DashboardPage() {
       {/* Slider de mascotas reportadas */}
       <ImageAutoSlider items={sliderItems} />
 
-      <PetFilters filters={filters} onChange={setFilters} />
+      <PetFilters filters={filters} onChange={handleFiltersChange} />
       <PetGrid pets={pets} loading={loading} />
+
+      {total > PAGE_SIZE && (
+        <nav
+          aria-label="Paginación"
+          className="flex items-center justify-center gap-4 pt-4"
+        >
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page <= 1 || loading}
+          >
+            Anterior
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            Página {page} de {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page >= totalPages || loading}
+          >
+            Siguiente
+          </Button>
+        </nav>
+      )}
     </div>
   );
 }

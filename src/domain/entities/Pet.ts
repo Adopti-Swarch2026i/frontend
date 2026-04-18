@@ -1,5 +1,5 @@
 export type PetSpecies = "dog" | "cat" | "bird" | "other";
-export type PetStatus = "lost" | "found";
+export type PetStatus = "lost" | "found" | "reunited";
 
 export interface Pet {
   id: string;

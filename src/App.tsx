@@ -8,6 +8,7 @@ import { DashboardPage } from "@/adapters/in/pages/DashboardPage";
 import LandingPage from "@/pages/LandingPage";
 import { PetDetailPage } from "@/adapters/in/pages/PetDetailPage";
 import { CreateReportPage } from "@/adapters/in/pages/CreateReportPage";
+import { EditReportPage } from "@/adapters/in/pages/EditReportPage";
 import { ChatPage } from "@/adapters/in/pages/ChatPage";
 import { ProfilePage } from "@/adapters/in/pages/ProfilePage";
 import { NotFoundPage } from "@/adapters/in/pages/NotFoundPage";
@@ -36,6 +37,10 @@ export default function App() {
                 <Route
                   path={ROUTES.CREATE_REPORT}
                   element={<CreateReportPage />}
+                />
+                <Route
+                  path={ROUTES.EDIT_REPORT}
+                  element={<EditReportPage />}
                 />
                 <Route path={ROUTES.CHAT} element={<ChatPage />} />
                 <Route

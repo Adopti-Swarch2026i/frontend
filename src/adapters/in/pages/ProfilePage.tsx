@@ -45,9 +45,10 @@ interface ProfileHeroProps {
   totalPets: number;
   lostCount: number;
   foundCount: number;
+  reunitedCount: number;
 }
 
-function ProfileHero({ user, totalPets, lostCount, foundCount }: ProfileHeroProps) {
+function ProfileHero({ user, totalPets, lostCount, foundCount, reunitedCount }: ProfileHeroProps) {
   const initials = user.displayName?.charAt(0)?.toUpperCase() ?? "U";
 
   return (
@@ -91,6 +92,7 @@ function ProfileHero({ user, totalPets, lostCount, foundCount }: ProfileHeroProp
         <StatChip label="Reportes" value={totalPets} color="text-foreground" />
         <StatChip label="Perdidas" value={lostCount} color="text-[hsl(var(--status-lost))]" />
         <StatChip label="Encontradas" value={foundCount} color="text-[hsl(var(--status-found))]" />
+        <StatChip label="Reunidas" value={reunitedCount} color="text-[hsl(var(--status-reunited))]" />
       </div>
     </section>
   );
@@ -272,6 +274,7 @@ export function ProfilePage() {
 
   const lostCount = pets.filter((p) => p.status === "lost").length;
   const foundCount = pets.filter((p) => p.status === "found").length;
+  const reunitedCount = pets.filter((p) => p.status === "reunited").length;
 
   return (
     <main className="space-y-12 animate-fade-in">
@@ -281,6 +284,7 @@ export function ProfilePage() {
         totalPets={pets.length}
         lostCount={lostCount}
         foundCount={foundCount}
+        reunitedCount={reunitedCount}
       />
 
       {/* Spacer for avatar overlap */}

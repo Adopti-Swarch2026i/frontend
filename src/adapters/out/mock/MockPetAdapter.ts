@@ -1,6 +1,6 @@
 import type { PetRepository } from "@/domain/ports/out/PetRepository";
 import type { Pet } from "@/domain/entities/Pet";
-import type { PetFilters } from "@/domain/ports/in/PetPort";
+import type { PaginatedPets, PetFilters } from "@/domain/ports/in/PetPort";
 import type { CreateReportInput, UpdateReportInput } from "@/domain/entities/Report";
 
 const MOCK_PETS: Pet[] = [
@@ -140,7 +140,7 @@ let nextId = 7;
 export class MockPetAdapter implements PetRepository {
   private pets = [...MOCK_PETS];
 
-  async findAll(filters?: PetFilters): Promise<Pet[]> {
+  async findAll(filters?: PetFilters): Promise<PaginatedPets> {
     await delay(300);
     let result = [...this.pets];
     if (filters?.status) result = result.filter((p) => p.status === filters.status);
@@ -158,7 +158,17 @@ export class MockPetAdapter implements PetRepository {
     if (filters?.reporterId) {
       result = result.filter((p) => p.reporterId === filters.reporterId);
     }
-    return result;
+
+    const page = filters?.page ?? 1;
+    const pageSize = filters?.pageSize ?? 20;
+    const total = result.length;
+    const start = (page - 1) * pageSize;
+    return {
+      results: result.slice(start, start + pageSize),
+      total,
+      page,
+      pageSize,
+    };
   }
 
   async findById(id: string): Promise<Pet> {

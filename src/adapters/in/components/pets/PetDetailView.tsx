@@ -1,4 +1,4 @@
-import { MapPin, Calendar, User, Phone, MessageCircle, PawPrint } from "lucide-react";
+import { MapPin, Calendar, User, Phone, MessageCircle, PawPrint, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -12,6 +12,10 @@ interface PetDetailViewProps {
   onContact: () => void;
   contactLoading?: boolean;
   contactError?: string | null;
+  onEdit?: () => void;
+  onDelete?: () => void;
+  deleteLoading?: boolean;
+  deleteError?: string | null;
 }
 
 const speciesLabels: Record<string, string> = {
@@ -48,6 +52,10 @@ export function PetDetailView({
   onContact,
   contactLoading = false,
   contactError = null,
+  onEdit,
+  onDelete,
+  deleteLoading = false,
+  deleteError = null,
 }: PetDetailViewProps) {
   const { user } = useAuth();
   const isOwner = user?.id === pet.reporterId;
@@ -155,12 +163,42 @@ export function PetDetailView({
 
           {/* CTA */}
           {isOwner ? (
-            <div
-              className="flex items-center justify-center gap-2 w-full rounded-md border border-dashed border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
-              role="note"
-            >
-              <PawPrint className="h-4 w-4" aria-hidden="true" />
-              Este es tu reporte
+            <div className="space-y-2">
+              <div
+                className="flex items-center justify-center gap-2 w-full rounded-md border border-dashed border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
+                role="note"
+              >
+                <PawPrint className="h-4 w-4" aria-hidden="true" />
+                Este es tu reporte
+              </div>
+              {onEdit && (
+                <Button
+                  onClick={onEdit}
+                  variant="outline"
+                  className="w-full gap-2"
+                  size="lg"
+                >
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                  Editar reporte
+                </Button>
+              )}
+              {onDelete && (
+                <Button
+                  onClick={onDelete}
+                  variant="destructive"
+                  className="w-full gap-2"
+                  size="lg"
+                  disabled={deleteLoading}
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  {deleteLoading ? "Eliminando..." : "Eliminar reporte"}
+                </Button>
+              )}
+              {deleteError && (
+                <p role="alert" className="text-sm text-destructive text-center">
+                  {deleteError}
+                </p>
+              )}
             </div>
           ) : (
             <div className="space-y-2">

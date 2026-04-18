@@ -13,11 +13,13 @@ export function PetDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { getPetById, loading } = usePets();
+  const { getPetById, deleteReport, loading } = usePets();
   const { findOrCreateConversation } = useChatContext();
   const [pet, setPet] = useState<Pet | null>(null);
   const [contactError, setContactError] = useState<string | null>(null);
   const [contactLoading, setContactLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -44,6 +46,23 @@ export function PetDetailPage() {
       setContactLoading(false);
     }
   }, [pet, user, findOrCreateConversation, navigate]);
+
+  const handleDelete = useCallback(async () => {
+    if (!pet) return;
+    const confirmed = window.confirm(
+      "¿Seguro que quieres eliminar este reporte? Esta acción no se puede deshacer."
+    );
+    if (!confirmed) return;
+    setDeleteError(null);
+    setDeleteLoading(true);
+    const ok = await deleteReport(pet.id);
+    setDeleteLoading(false);
+    if (ok) {
+      navigate(ROUTES.DASHBOARD);
+    } else {
+      setDeleteError("No se pudo eliminar el reporte.");
+    }
+  }, [pet, deleteReport, navigate]);
 
   if (loading) {
     return (
@@ -86,6 +105,14 @@ export function PetDetailPage() {
         onContact={handleContact}
         contactLoading={contactLoading}
         contactError={contactError}
+        onEdit={
+          user?.id === pet.reporterId
+            ? () => navigate(ROUTES.EDIT_REPORT.replace(":id", pet.id))
+            : undefined
+        }
+        onDelete={user?.id === pet.reporterId ? handleDelete : undefined}
+        deleteLoading={deleteLoading}
+        deleteError={deleteError}
       />
     </div>
   );
