@@ -1,60 +1,82 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { ConversationList } from "@/adapters/in/components/chat/ConversationList";
 import { ChatWindow } from "@/adapters/in/components/chat/ChatWindow";
 import { useAuth } from "@/adapters/in/hooks/useAuth";
-import { useChat } from "@/adapters/in/hooks/useChat";
+import { useChatContext } from "@/context/ChatContext";
+import { ROUTES } from "@/config/routes";
 
 export function ChatPage() {
   const { user } = useAuth();
+  const { conversationId } = useParams<{ conversationId?: string }>();
+  const navigate = useNavigate();
   const {
     conversations,
-    messages,
-    loading,
-    loadConversations,
+    messagesByConv,
+    unreadByConv,
     loadMessages,
     sendMessage,
-    subscribeToConversation,
-  } = useChat(user?.id);
-  const [activeConversationId, setActiveConversationId] = useState<string>();
+    setActiveConversation,
+  } = useChatContext();
 
   useEffect(() => {
-    loadConversations();
-  }, [loadConversations]);
+    if (!conversationId) {
+      setActiveConversation(null);
+      return;
+    }
+    setActiveConversation(conversationId);
+    loadMessages(conversationId).catch((err) =>
+      console.error("[chat] loadMessages failed", err),
+    );
+    return () => setActiveConversation(null);
+  }, [conversationId, loadMessages, setActiveConversation]);
 
-  const handleSelectConversation = (conversationId: string) => {
-    setActiveConversationId(conversationId);
-    loadMessages(conversationId);
-    subscribeToConversation(conversationId);
-  };
+  const handleSelectConversation = useCallback(
+    (id: string) => {
+      navigate(ROUTES.CHAT_CONVERSATION.replace(":conversationId", id));
+    },
+    [navigate],
+  );
 
   const handleSend = (content: string) => {
-    if (activeConversationId) {
-      sendMessage(activeConversationId, content);
+    if (conversationId) {
+      sendMessage(conversationId, content).catch((err) =>
+        console.error("[chat] sendMessage failed", err),
+      );
     }
   };
 
-  const activeConversation = conversations.find(
-    (c) => c.id === activeConversationId
-  );
-  const participantName = activeConversation?.participantNames.find(
-    (_, i) => activeConversation.participantIds[i] !== user?.id
-  );
+  const activeConversation = conversations.find((c) => c.id === conversationId);
+  const otherIdx =
+    activeConversation?.participantIds.findIndex((id) => id !== user?.id) ?? -1;
+  const resolvedName =
+    otherIdx >= 0
+      ? activeConversation?.participantNames?.[otherIdx] ??
+        activeConversation?.participantIds[otherIdx]
+      : undefined;
+  const participantName = conversationId
+    ? resolvedName ?? "Conversación"
+    : undefined;
+  const messages = conversationId
+    ? messagesByConv[conversationId] ?? []
+    : [];
 
   return (
     <div className="h-[calc(100vh-8rem)] flex rounded-lg border overflow-hidden">
       <div className="w-80 flex-shrink-0">
         <ConversationList
           conversations={conversations}
-          activeId={activeConversationId}
+          activeId={conversationId}
           currentUserId={user?.id ?? ""}
           onSelect={handleSelectConversation}
+          unreadByConv={unreadByConv}
         />
       </div>
       <div className="flex-1">
         <ChatWindow
           messages={messages}
           currentUserId={user?.id ?? ""}
-          loading={loading}
+          loading={false}
           participantName={participantName}
           onSend={handleSend}
         />

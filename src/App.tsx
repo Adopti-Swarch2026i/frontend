@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DependencyProvider } from "@/context/DependencyContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { ChatProvider } from "@/context/ChatContext";
 import { AppLayout } from "@/adapters/in/components/layout/AppLayout";
 import { LoginPage } from "@/adapters/in/pages/LoginPage";
 import { DashboardPage } from "@/adapters/in/pages/DashboardPage";
@@ -19,6 +20,7 @@ export default function App() {
       <BrowserRouter>
         <DependencyProvider>
           <AuthProvider>
+            <ChatProvider>
             <Routes>
               <Route path={ROUTES.LANDING} element={<LandingPage />} />
               <Route path={ROUTES.LOGIN} element={<LoginPage />} />
@@ -44,6 +46,7 @@ export default function App() {
               </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
+            </ChatProvider>
           </AuthProvider>
         </DependencyProvider>
       </BrowserRouter>

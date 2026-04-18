@@ -11,6 +11,7 @@ interface ConversationListProps {
   activeId?: string;
   currentUserId: string;
   onSelect: (id: string) => void;
+  unreadByConv?: Record<string, number>;
 }
 
 export function ConversationList({
@@ -18,14 +19,19 @@ export function ConversationList({
   activeId,
   currentUserId,
   onSelect,
+  unreadByConv,
 }: ConversationListProps) {
   const [search, setSearch] = useState("");
 
-  const filtered = conversations.filter((c) =>
-    c.participantNames.some((n) =>
-      n.toLowerCase().includes(search.toLowerCase())
-    )
-  );
+  const filtered = conversations.filter((c) => {
+    const haystack = [
+      ...(c.participantNames ?? []),
+      ...c.participantIds,
+    ];
+    return haystack.some((n) =>
+      n.toLowerCase().includes(search.toLowerCase()),
+    );
+  });
 
   return (
     <div className="flex flex-col h-full border-r">
@@ -56,6 +62,7 @@ export function ConversationList({
                 isActive={conv.id === activeId}
                 currentUserId={currentUserId}
                 onClick={() => onSelect(conv.id)}
+                unreadCount={unreadByConv?.[conv.id] ?? conv.unreadCount ?? 0}
               />
             ))
           )}

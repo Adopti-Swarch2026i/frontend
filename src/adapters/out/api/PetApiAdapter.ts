@@ -15,7 +15,8 @@ interface BackendPet {
   type: string;
   breed: string | null;
   color: string | null;
-  image_url: string | null;
+  age: string | null;
+  image_urls: string[] | null;
 }
 
 interface BackendReport {
@@ -47,10 +48,10 @@ function mapReportToPet(report: BackendReport): Pet {
     species: report.pet.type as Pet["species"],
     breed: report.pet.breed ?? "",
     color: report.pet.color ?? "",
-    age: "",
+    age: report.pet.age ?? "",
     description: report.description,
     status: report.status as Pet["status"],
-    imageUrls: report.pet.image_url ? [report.pet.image_url] : [],
+    imageUrls: report.pet.image_urls ?? [],
     location: report.location,
     city: report.city,
     date: report.created_at,
@@ -87,19 +88,20 @@ export class PetApiAdapter implements PetRepository {
   }
 
   async create(input: CreateReportInput): Promise<Pet> {
-    const imageUrl = await this.uploadFirstImage(input.images);
+    const imageUrls = await this.uploadImages(input.images);
 
     const body = {
       name: input.name,
       type: input.species,
       breed: input.breed || null,
       color: input.color || null,
+      age: input.age || null,
       status: input.status,
       location: input.location,
       city: input.city,
       description: input.description,
       owner_phone: input.contactPhone || null,
-      image_url: imageUrl,
+      image_urls: imageUrls,
     };
 
     const { data } = await this.http.post<BackendReport>("/pets", body);
@@ -109,22 +111,20 @@ export class PetApiAdapter implements PetRepository {
   async update(input: UpdateReportInput): Promise<Pet> {
     const { id, images, ...rest } = input;
 
-    let imageUrl: string | null = null;
-    if (images?.length) {
-      imageUrl = await this.uploadFirstImage(images);
-    }
+    const imageUrls = images?.length ? await this.uploadImages(images) : [];
 
     const body = {
       name: rest.name,
       type: rest.species,
       breed: rest.breed || null,
       color: rest.color || null,
+      age: rest.age || null,
       status: rest.status,
       location: rest.location,
       city: rest.city,
       description: rest.description,
       owner_phone: rest.contactPhone || null,
-      image_url: imageUrl,
+      image_urls: imageUrls,
     };
 
     const { data } = await this.http.put<BackendReport>(`/pets/${id}`, body);
@@ -154,17 +154,20 @@ export class PetApiAdapter implements PetRepository {
 
   /* ── Private helpers ─────────────────────────────────── */
 
-  private async uploadFirstImage(files: File[]): Promise<string | null> {
-    if (!files.length) return null;
+  private async uploadImages(files: File[]): Promise<string[]> {
+    if (!files.length) return [];
 
-    const formData = new FormData();
-    formData.append("file", files[0]);
+    const uploads = files.map(async (file) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      const { data } = await this.http.post<{ image_url: string }>(
+        "/pets/upload-image",
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } },
+      );
+      return data.image_url;
+    });
 
-    const { data } = await this.http.post<{ image_url: string }>(
-      "/pets/upload-image",
-      formData,
-      { headers: { "Content-Type": "multipart/form-data" } },
-    );
-    return data.image_url;
+    return Promise.all(uploads);
   }
 }

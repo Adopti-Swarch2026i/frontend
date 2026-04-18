@@ -1,14 +1,17 @@
-import { MapPin, Calendar, User, Phone, MessageCircle } from "lucide-react";
+import { MapPin, Calendar, User, Phone, MessageCircle, PawPrint } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { CircularGallery } from "@/components/ui/circular-gallery";
 import { StatusBadge } from "./StatusBadge";
+import { useAuth } from "@/adapters/in/hooks/useAuth";
 import type { Pet } from "@/domain/entities/Pet";
 
 interface PetDetailViewProps {
   pet: Pet;
   onContact: () => void;
+  contactLoading?: boolean;
+  contactError?: string | null;
 }
 
 const speciesLabels: Record<string, string> = {
@@ -40,7 +43,14 @@ function InfoRow({
   );
 }
 
-export function PetDetailView({ pet, onContact }: PetDetailViewProps) {
+export function PetDetailView({
+  pet,
+  onContact,
+  contactLoading = false,
+  contactError = null,
+}: PetDetailViewProps) {
+  const { user } = useAuth();
+  const isOwner = user?.id === pet.reporterId;
   const speciesLabel = speciesLabels[pet.species] ?? pet.species;
   const subtitle = pet.breed ? `${speciesLabel} · ${pet.breed}` : speciesLabel;
   const contactLabel =
@@ -144,14 +154,32 @@ export function PetDetailView({ pet, onContact }: PetDetailViewProps) {
           </div>
 
           {/* CTA */}
-          <Button
-            onClick={onContact}
-            className="w-full gap-2"
-            size="lg"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            {contactLabel}
-          </Button>
+          {isOwner ? (
+            <div
+              className="flex items-center justify-center gap-2 w-full rounded-md border border-dashed border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
+              role="note"
+            >
+              <PawPrint className="h-4 w-4" aria-hidden="true" />
+              Este es tu reporte
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <Button
+                onClick={onContact}
+                className="w-full gap-2"
+                size="lg"
+                disabled={contactLoading}
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                {contactLoading ? "Abriendo chat..." : contactLabel}
+              </Button>
+              {contactError && (
+                <p role="alert" className="text-sm text-destructive text-center">
+                  {contactError}
+                </p>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

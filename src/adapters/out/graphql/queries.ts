@@ -6,14 +6,6 @@ export const GET_CONVERSATIONS = gql`
       id
       participantIds
       participantNames
-      lastMessage {
-        id
-        content
-        senderId
-        senderName
-        timestamp
-      }
-      unreadCount
       createdAt
       updatedAt
     }
@@ -26,7 +18,6 @@ export const GET_MESSAGES = gql`
       id
       conversationId
       senderId
-      senderName
       content
       timestamp
     }

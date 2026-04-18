@@ -8,10 +8,8 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use(async (config) => {
   try {
     const user = auth?.currentUser;
-    console.log("[axios] currentUser:", user?.uid ?? "null");
     if (user) {
       const token = await user.getIdToken(true);
-      console.log("[axios] token attached:", token.slice(0, 20) + "...");
       config.headers.Authorization = `Bearer ${token}`;
     }
   } catch (err) {

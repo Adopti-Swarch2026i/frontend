@@ -22,8 +22,12 @@ export class ChatCompositeAdapter implements ChatRepository {
     return this.gqlAdapter.createConversation(participantIds);
   }
 
-  async sendMessage(conversationId: string, content: string): Promise<void> {
-    this.wsAdapter.sendMessage(conversationId, content);
+  async sendMessage(
+    conversationId: string,
+    senderId: string,
+    content: string,
+  ): Promise<void> {
+    this.wsAdapter.sendMessage(conversationId, senderId, content);
   }
 
   subscribeToMessages(

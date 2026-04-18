@@ -5,6 +5,7 @@ import type { Message } from "@/domain/entities/Message";
 import { LoadConversationsUseCase } from "@/domain/usecases/chat/LoadConversationsUseCase";
 import { SendMessageUseCase } from "@/domain/usecases/chat/SendMessageUseCase";
 import { SubscribeToMessagesUseCase } from "@/domain/usecases/chat/SubscribeToMessagesUseCase";
+import { FindOrCreateConversationUseCase } from "@/domain/usecases/chat/FindOrCreateConversationUseCase";
 
 export function useChat(userId: string | undefined) {
   const { chatRepository } = useDependencies();
@@ -40,10 +41,11 @@ export function useChat(userId: string | undefined) {
 
   const sendMessage = useCallback(
     async (conversationId: string, content: string) => {
+      if (!userId) throw new Error("User is not authenticated");
       const useCase = new SendMessageUseCase(chatRepository);
-      await useCase.execute(conversationId, content);
+      await useCase.execute(conversationId, userId, content);
     },
-    [chatRepository]
+    [chatRepository, userId],
   );
 
   const subscribeToConversation = useCallback(
@@ -55,6 +57,19 @@ export function useChat(userId: string | undefined) {
       });
     },
     [chatRepository]
+  );
+
+  const findOrCreateConversation = useCallback(
+    async (otherUserId: string): Promise<Conversation> => {
+      if (!userId) throw new Error("User is not authenticated");
+      const useCase = new FindOrCreateConversationUseCase(chatRepository);
+      const conversation = await useCase.execute(userId, otherUserId);
+      setConversations((prev) =>
+        prev.some((c) => c.id === conversation.id) ? prev : [conversation, ...prev],
+      );
+      return conversation;
+    },
+    [userId, chatRepository],
   );
 
   useEffect(() => {
@@ -73,5 +88,6 @@ export function useChat(userId: string | undefined) {
     loadMessages,
     sendMessage,
     subscribeToConversation,
+    findOrCreateConversation,
   };
 }

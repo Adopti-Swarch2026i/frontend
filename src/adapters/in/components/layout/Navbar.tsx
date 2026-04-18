@@ -10,17 +10,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/adapters/in/hooks/useAuth";
+import { useChatContext } from "@/context/ChatContext";
 import { ROUTES } from "@/config/routes";
 
 export function Navbar() {
   const { user, logout } = useAuth();
+  const { totalUnread } = useChatContext();
   const location = useLocation();
   const navigate = useNavigate();
 
   const navLinks = [
     { label: "Mascotas", path: ROUTES.DASHBOARD, icon: PawPrint },
     { label: "Reportar", path: ROUTES.CREATE_REPORT, icon: Plus },
-    { label: "Chat", path: ROUTES.CHAT, icon: MessageCircle },
+    { label: "Chat", path: ROUTES.CHAT, icon: MessageCircle, badge: totalUnread },
   ];
 
   return (
@@ -37,15 +39,21 @@ export function Navbar() {
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
               const isActive = location.pathname === link.path;
+              const badge = (link as { badge?: number }).badge ?? 0;
               return (
                 <Link key={link.path} to={link.path}>
                   <Button
                     variant={isActive ? "secondary" : "ghost"}
                     size="sm"
-                    className="gap-1.5 cursor-pointer"
+                    className="gap-1.5 cursor-pointer relative"
                   >
                     <link.icon className="h-4 w-4" />
                     {link.label}
+                    {badge > 0 && (
+                      <span className="ml-1 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] leading-none h-4 min-w-4 px-1">
+                        {badge > 99 ? "99+" : badge}
+                      </span>
+                    )}
                   </Button>
                 </Link>
               );

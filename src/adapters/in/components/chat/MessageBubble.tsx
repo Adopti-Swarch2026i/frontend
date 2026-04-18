@@ -22,7 +22,7 @@ export function MessageBubble({ message, isOwn }: MessageBubbleProps) {
             : "bg-secondary rounded-bl-md"
         )}
       >
-        {!isOwn && (
+        {!isOwn && message.senderName && (
           <p className="text-xs font-medium mb-1">{message.senderName}</p>
         )}
         <p className="text-sm">{message.content}</p>

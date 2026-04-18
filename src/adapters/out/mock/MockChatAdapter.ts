@@ -168,11 +168,15 @@ export class MockChatAdapter implements ChatRepository {
     return conv;
   }
 
-  async sendMessage(conversationId: string, content: string): Promise<void> {
+  async sendMessage(
+    conversationId: string,
+    senderId: string,
+    content: string,
+  ): Promise<void> {
     const msg: Message = {
       id: `msg-${nextMsgId++}`,
       conversationId,
-      senderId: "mock-user-001",
+      senderId,
       senderName: "Usuario Demo",
       content,
       timestamp: new Date().toISOString(),
