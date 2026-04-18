@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react"; import { Link } from "react-router-dom";
 import { PawPrint, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -24,7 +23,7 @@ export default function LandingHeader() {
           className="flex items-center gap-2 font-bold text-xl text-primary"
         >
           <PawPrint className="h-7 w-7" />
-          PetFinder
+          Adopti
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">

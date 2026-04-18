@@ -190,7 +190,7 @@ function InfoDisplay({ user, onEdit }: InfoDisplayProps) {
           <h2 className="font-heading text-xl font-bold text-foreground leading-tight">
             {user.displayName}
           </h2>
-          <p className="text-sm text-muted-foreground">Miembro de PetFinder</p>
+          <p className="text-sm text-muted-foreground">Miembro de Adopti</p>
         </div>
         <Button
           variant="outline"

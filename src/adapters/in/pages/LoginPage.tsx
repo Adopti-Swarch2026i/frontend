@@ -32,7 +32,7 @@ export function LoginPage() {
         <div className="absolute inset-0 paw-bg-pattern" aria-hidden="true" />
         <div className="relative text-center space-y-6 p-8">
           <GifPlaceholder label="GIF de mascota" className="w-64 h-64 mx-auto" />
-          <h2 className="text-3xl font-bold">PetFinder</h2>
+          <h2 className="text-3xl font-bold">Adopti</h2>
           <p className="text-muted-foreground max-w-sm">
             Ayuda a reunir mascotas perdidas con sus familias. Reporta, busca y
             conecta con tu comunidad.
@@ -45,7 +45,7 @@ export function LoginPage() {
           <CardContent className="pt-8 pb-8 space-y-6">
             <header className="flex flex-col items-center gap-3 text-center">
               <PawPrint className="h-10 w-10 text-primary" />
-              <h1 className="text-2xl font-bold">Bienvenido a PetFinder</h1>
+              <h1 className="text-2xl font-bold">Bienvenido a Adopti</h1>
               <p className="text-sm text-muted-foreground">
                 Inicia sesión para reportar y buscar mascotas
               </p>

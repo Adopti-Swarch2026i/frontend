@@ -114,7 +114,7 @@ const steps = [
 const testimonials = [
   {
     name: "Maria Garcia",
-    text: "Gracias a PetFinder encontre a mi gatita Luna en solo 3 dias. La comunidad fue increible.",
+    text: "Gracias a Adopti encontre a mi gatita Luna en solo 3 dias. La comunidad fue increible.",
     initial: "M",
   },
   {
@@ -150,7 +150,7 @@ export default function LandingPage() {
                 Ayudamos a reunir mascotas con sus familias
               </h1>
               <p className="text-lg text-muted-foreground max-w-lg animate-fade-in-up" style={{ animationDelay: "100ms", animationFillMode: "both" }}>
-                PetFinder es la plataforma comunitaria donde puedes reportar
+                Adopti es la plataforma comunitaria donde puedes reportar
                 mascotas perdidas, encontrar animales y conectar con personas que
                 quieren ayudar.
               </p>
@@ -308,7 +308,7 @@ export default function LandingPage() {
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
               Historias reales de familias que se reunieron con sus mascotas
-              gracias a PetFinder.
+              gracias a Adopti.
             </p>
           </AnimatedSection>
           <div className="grid md:grid-cols-3 gap-6 mb-12">
@@ -379,7 +379,7 @@ export default function LandingPage() {
                 className="flex items-center gap-2 font-bold text-lg text-primary"
               >
                 <PawPrint className="h-6 w-6" />
-                PetFinder
+                Adopti
               </Link>
               <p className="text-sm text-muted-foreground max-w-xs">
                 La plataforma comunitaria para reunir mascotas perdidas con sus

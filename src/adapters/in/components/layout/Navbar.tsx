@@ -32,7 +32,7 @@ export function Navbar() {
             className="flex items-center gap-2 font-heading text-lg font-bold text-foreground"
           >
             <PawPrint className="h-5 w-5 text-primary" />
-            PetFinder
+            Adopti
           </Link>
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
