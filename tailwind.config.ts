@@ -11,6 +11,11 @@ const config: Config = {
       screens: { "2xl": "1400px" },
     },
     extend: {
+      fontFamily: {
+        heading: ["Varela Round", "sans-serif"],
+        sans: ["Nunito Sans", "sans-serif"],
+        display: ["Libre Bodoni", "Georgia", "serif"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -97,6 +102,10 @@ const config: Config = {
           "50%": { transform: "scale(1)" },
           "75%": { transform: "scale(1.05)" },
         },
+        spotlight: {
+          "0%": { opacity: "0", transform: "translate(-72%, -62%) scale(0.5)" },
+          "100%": { opacity: "1", transform: "translate(-50%, -40%) scale(1)" },
+        },
       },
       animation: {
         "fade-in-up": "fade-in-up 0.5s ease-out forwards",
@@ -108,6 +117,7 @@ const config: Config = {
         "slide-in-right": "slide-in-right 0.5s ease-out forwards",
         "scale-in": "scale-in 0.3s ease-out forwards",
         heartbeat: "heartbeat 1.5s ease-in-out infinite",
+        spotlight: "spotlight 2s ease 0.75s 1 forwards",
       },
     },
   },

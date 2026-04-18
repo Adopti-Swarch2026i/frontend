@@ -5,7 +5,11 @@ export interface ChatPort {
   getConversations(userId: string): Promise<Conversation[]>;
   getMessages(conversationId: string): Promise<Message[]>;
   createConversation(participantIds: string[]): Promise<Conversation>;
-  sendMessage(conversationId: string, content: string): Promise<void>;
+  sendMessage(
+    conversationId: string,
+    senderId: string,
+    content: string,
+  ): Promise<void>;
   subscribeToMessages(
     conversationId: string,
     callback: (message: Message) => void

@@ -17,36 +17,48 @@ const speciesLabels: Record<string, string> = {
 };
 
 export function PetCard({ pet }: PetCardProps) {
+  const speciesLabel = speciesLabels[pet.species] ?? pet.species;
+  const subtitle = pet.breed ? `${speciesLabel} · ${pet.breed}` : speciesLabel;
+
   return (
-    <Link to={`/pets/${pet.id}`}>
-      <Card className="overflow-hidden rounded-xl hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer border-border/50">
-        <div className="aspect-square relative overflow-hidden">
+    <Link to={`/pets/${pet.id}`} aria-label={`Ver reporte de ${pet.name}`}>
+      <Card className="group overflow-hidden rounded-2xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 cursor-pointer border-border/60 bg-card">
+        {/* Image */}
+        <div className="aspect-[4/3] relative overflow-hidden bg-muted">
           <img
             src={pet.imageUrls[0] ?? "/placeholder-pet.svg"}
-            alt={pet.name}
-            className="object-cover w-full h-full"
+            alt={`Foto de ${pet.name}, ${speciesLabel} ${pet.status === "lost" ? "perdida" : "encontrada"}`}
+            className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
             onError={(e) => {
               (e.target as HTMLImageElement).src = "/placeholder-pet.svg";
             }}
           />
-          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/20 to-transparent" />
-          <div className="absolute top-2 left-2">
+          {/* Gradient overlay */}
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
+          {/* Status badge */}
+          <div className="absolute top-3 left-3">
             <StatusBadge status={pet.status} />
           </div>
         </div>
-        <CardContent className="p-4">
-          <h3 className="font-semibold text-lg truncate">{pet.name}</h3>
-          <p className="text-sm text-muted-foreground capitalize">
-            {speciesLabels[pet.species] ?? pet.species}
-            {pet.breed && ` - ${pet.breed}`}
-          </p>
-          <div className="flex items-center gap-1 mt-2 text-sm text-muted-foreground">
-            <MapPin className="h-3 w-3" />
-            <span className="truncate">{pet.city}</span>
+
+        {/* Content */}
+        <CardContent className="p-4 space-y-2">
+          <div>
+            <h3 className="font-heading font-bold text-lg leading-tight truncate text-foreground">
+              {pet.name}
+            </h3>
+            <p className="text-sm text-muted-foreground truncate">{subtitle}</p>
           </div>
-          <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
-            <Clock className="h-3 w-3" />
-            <span>{formatDistanceToNow(pet.createdAt)}</span>
+
+          <div className="flex flex-col gap-1 pt-1">
+            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{pet.city}</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground/80">
+              <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>{formatDistanceToNow(pet.createdAt)}</span>
+            </div>
           </div>
         </CardContent>
       </Card>

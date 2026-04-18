@@ -27,7 +27,7 @@ const isMockMode = !import.meta.env.VITE_FIREBASE_API_KEY;
 function createDependencies(): Dependencies {
   if (isMockMode) {
     console.info(
-      "[PetFinder] Modo demo activo. Configura .env con Firebase para modo produccion."
+      "[Adopti] Modo demo activo. Configura .env con Firebase para modo produccion."
     );
     return {
       authRepository: new MockAuthAdapter(),

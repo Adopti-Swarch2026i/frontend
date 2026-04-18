@@ -1,6 +1,6 @@
 import type { PetRepository } from "@/domain/ports/out/PetRepository";
 import type { Pet } from "@/domain/entities/Pet";
-import type { PetFilters } from "@/domain/ports/in/PetPort";
+import type { PaginatedPets, PetFilters } from "@/domain/ports/in/PetPort";
 import type { CreateReportInput, UpdateReportInput } from "@/domain/entities/Report";
 
 const MOCK_PETS: Pet[] = [
@@ -13,7 +13,10 @@ const MOCK_PETS: Pet[] = [
     age: "2 anos",
     description: "Se perdio cerca del parque de la 93. Tiene un collar azul con cascabel. Es muy timida con desconocidos pero responde a su nombre.",
     status: "lost",
-    imageUrls: ["https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400"],
+    imageUrls: [
+      "https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400",
+      "https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?w=400",
+    ],
     location: "Chapinero",
     city: "Bogota",
     date: "2026-02-24",
@@ -32,7 +35,10 @@ const MOCK_PETS: Pet[] = [
     age: "4 anos",
     description: "Encontrado en el parque El Virrey sin collar. Muy amigable, bien cuidado. Buscamos a su dueno.",
     status: "found",
-    imageUrls: ["https://images.unsplash.com/photo-1552053831-71594a27632d?w=400"],
+    imageUrls: [
+      "https://images.unsplash.com/photo-1552053831-71594a27632d?w=400",
+      "https://images.unsplash.com/photo-1612774412771-005ed8e861d2?w=400",
+    ],
     location: "El Virrey",
     city: "Bogota",
     date: "2026-02-23",
@@ -50,7 +56,10 @@ const MOCK_PETS: Pet[] = [
     age: "1 ano",
     description: "Se escapo durante una caminata por el barrio. Lleva arnes rojo. Es muy jugueton.",
     status: "lost",
-    imageUrls: ["https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400"],
+    imageUrls: [
+      "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400",
+      "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?w=400",
+    ],
     location: "Laureles",
     city: "Medellin",
     date: "2026-02-22",
@@ -69,7 +78,10 @@ const MOCK_PETS: Pet[] = [
     age: "3 anos",
     description: "Encontrada en la calle, parece domestica. Tiene ojos verdes y pelaje largo.",
     status: "found",
-    imageUrls: ["https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=400"],
+    imageUrls: [
+      "https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=400",
+      "https://images.unsplash.com/photo-1495360010541-f48722b34f7d?w=400",
+    ],
     location: "Poblado",
     city: "Medellin",
     date: "2026-02-25",
@@ -87,7 +99,10 @@ const MOCK_PETS: Pet[] = [
     age: "5 anos",
     description: "Se perdio durante los fuegos artificiales. Tiene miedo a los ruidos fuertes. Lleva placa con nombre.",
     status: "lost",
-    imageUrls: ["https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=400"],
+    imageUrls: [
+      "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=400",
+      "https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=400",
+    ],
     location: "San Antonio",
     city: "Cali",
     date: "2026-02-20",
@@ -106,7 +121,10 @@ const MOCK_PETS: Pet[] = [
     age: "2 anos",
     description: "Encontrada deambulando por la autopista. Tiene heterocromia (un ojo azul, uno cafe).",
     status: "found",
-    imageUrls: ["https://images.unsplash.com/photo-1605568427561-40dd23c2acea?w=400"],
+    imageUrls: [
+      "https://images.unsplash.com/photo-1605568427561-40dd23c2acea?w=400",
+      "https://images.unsplash.com/photo-1590419693225-1820d81847e0?w=400",
+    ],
     location: "Usaquen",
     city: "Bogota",
     date: "2026-02-26",
@@ -122,7 +140,7 @@ let nextId = 7;
 export class MockPetAdapter implements PetRepository {
   private pets = [...MOCK_PETS];
 
-  async findAll(filters?: PetFilters): Promise<Pet[]> {
+  async findAll(filters?: PetFilters): Promise<PaginatedPets> {
     await delay(300);
     let result = [...this.pets];
     if (filters?.status) result = result.filter((p) => p.status === filters.status);
@@ -137,7 +155,20 @@ export class MockPetAdapter implements PetRepository {
           p.description.toLowerCase().includes(term)
       );
     }
-    return result;
+    if (filters?.reporterId) {
+      result = result.filter((p) => p.reporterId === filters.reporterId);
+    }
+
+    const page = filters?.page ?? 1;
+    const pageSize = filters?.pageSize ?? 20;
+    const total = result.length;
+    const start = (page - 1) * pageSize;
+    return {
+      results: result.slice(start, start + pageSize),
+      total,
+      page,
+      pageSize,
+    };
   }
 
   async findById(id: string): Promise<Pet> {
@@ -158,7 +189,7 @@ export class MockPetAdapter implements PetRepository {
       age: input.age,
       description: input.description,
       status: input.status,
-      imageUrls: [],
+      imageUrls: input.images.map((file) => URL.createObjectURL(file)),
       location: input.location,
       city: input.city,
       date: input.date,

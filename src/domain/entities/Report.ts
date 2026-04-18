@@ -9,6 +9,7 @@ export interface CreateReportInput {
   description: string;
   status: PetStatus;
   images: File[];
+  imageUrls?: string[];
   location: string;
   city: string;
   date: string;

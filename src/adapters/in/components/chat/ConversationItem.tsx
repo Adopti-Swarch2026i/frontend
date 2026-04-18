@@ -8,6 +8,7 @@ interface ConversationItemProps {
   isActive: boolean;
   currentUserId: string;
   onClick: () => void;
+  unreadCount?: number;
 }
 
 export function ConversationItem({
@@ -15,11 +16,15 @@ export function ConversationItem({
   isActive,
   currentUserId,
   onClick,
+  unreadCount,
 }: ConversationItemProps) {
+  const otherIdx = conversation.participantIds.findIndex(
+    (id) => id !== currentUserId,
+  );
   const otherName =
-    conversation.participantNames.find(
-      (_, i) => conversation.participantIds[i] !== currentUserId
-    ) ?? "Usuario";
+    conversation.participantNames?.[otherIdx] ??
+    conversation.participantIds[otherIdx] ??
+    "Usuario";
 
   return (
     <button
@@ -47,14 +52,17 @@ export function ConversationItem({
           </p>
         )}
       </div>
-      {conversation.unreadCount > 0 && (
-        <Badge
-          variant="default"
-          className="h-5 w-5 flex items-center justify-center rounded-full p-0 text-xs"
-        >
-          {conversation.unreadCount}
-        </Badge>
-      )}
+      {(() => {
+        const count = unreadCount ?? conversation.unreadCount ?? 0;
+        return count > 0 ? (
+          <Badge
+            variant="default"
+            className="h-5 w-5 flex items-center justify-center rounded-full p-0 text-xs"
+          >
+            {count}
+          </Badge>
+        ) : null;
+      })()}
     </button>
   );
 }

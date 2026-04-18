@@ -1,4 +1,4 @@
-import type { AuthRepository } from "@/domain/ports/out/AuthRepository";
+import type { AuthRepository, ProfileUpdate } from "@/domain/ports/out/AuthRepository";
 import type { User } from "@/domain/entities/User";
 
 const MOCK_USER: User = {
@@ -56,6 +56,13 @@ export class MockAuthAdapter implements AuthRepository {
   async signOut(): Promise<void> {
     this.user = null;
     this.notifyListeners();
+  }
+
+  async updateProfile(data: ProfileUpdate): Promise<User> {
+    if (!this.user) throw new Error("No hay usuario autenticado");
+    this.user = { ...this.user, ...data };
+    this.notifyListeners();
+    return this.user;
   }
 
   getCurrentUser(): User | null {

@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react"; import { Link } from "react-router-dom";
 import { PawPrint, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -24,7 +23,7 @@ export default function LandingHeader() {
           className="flex items-center gap-2 font-bold text-xl text-primary"
         >
           <PawPrint className="h-7 w-7" />
-          PetFinder
+          Adopti
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
@@ -46,14 +45,9 @@ export default function LandingHeader() {
               <Link to={ROUTES.DASHBOARD}>Ir al Dashboard</Link>
             </Button>
           ) : (
-            <>
-              <Button variant="outline" asChild>
-                <Link to={ROUTES.LOGIN}>Iniciar sesion</Link>
+            <Button asChild>
+                <Link to={ROUTES.LOGIN}>Iniciar sesión</Link>
               </Button>
-              <Button asChild>
-                <Link to={ROUTES.REGISTER}>Registrarse</Link>
-              </Button>
-            </>
           )}
         </div>
 
@@ -92,14 +86,9 @@ export default function LandingHeader() {
                   <Link to={ROUTES.DASHBOARD}>Ir al Dashboard</Link>
                 </Button>
               ) : (
-                <>
-                  <Button variant="outline" asChild>
-                    <Link to={ROUTES.LOGIN}>Iniciar sesion</Link>
-                  </Button>
-                  <Button asChild>
-                    <Link to={ROUTES.REGISTER}>Registrarse</Link>
-                  </Button>
-                </>
+                <Button asChild>
+                  <Link to={ROUTES.LOGIN}>Iniciar sesión</Link>
+                </Button>
               )}
             </div>
           </div>
