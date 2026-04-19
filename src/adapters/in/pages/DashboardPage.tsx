@@ -53,14 +53,13 @@ export function DashboardPage() {
   ];
 
   const sliderItems = useMemo<SliderItem[]>(() => {
-    const fromPets = pets.flatMap((p) =>
+    return pets.flatMap((p) =>
       p.imageUrls.filter(Boolean).map((url) => ({
         imageUrl: url,
         petId: p.id,
         name: p.name,
       })),
     );
-    return fromPets.length > 0 ? fromPets : fallbackItems;
   }, [pets]);
 
   return (
@@ -119,8 +118,8 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Slider de mascotas reportadas */}
-      <ImageAutoSlider items={sliderItems} />
+      {/* Slider de mascotas reportadas (mínimo 6 imágenes, oculto mientras carga) */}
+      {!loading && sliderItems.length >= 6 && <ImageAutoSlider items={sliderItems} />}
 
       <PetFilters filters={filters} onChange={handleFiltersChange} />
       <PetGrid pets={pets} loading={loading} />

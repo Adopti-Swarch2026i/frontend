@@ -64,6 +64,8 @@ const selectClass =
   "hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const MAX_IMAGES = 5;
+const MAX_FILE_SIZE_MB = 10;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 interface ImageItem {
   src: string;
@@ -219,6 +221,15 @@ export function ReportForm({
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const files = Array.from(e.target.files ?? []);
       if (files.length === 0) return;
+
+      const oversized = files.filter((f) => f.size > MAX_FILE_SIZE_BYTES);
+      if (oversized.length > 0) {
+        setImageError(
+          `Las siguientes imágenes superan el límite de ${MAX_FILE_SIZE_MB} MB: ${oversized.map((f) => f.name).join(", ")}`,
+        );
+        e.target.value = "";
+        return;
+      }
 
       setImages((prev) => {
         const room = MAX_IMAGES - prev.length;

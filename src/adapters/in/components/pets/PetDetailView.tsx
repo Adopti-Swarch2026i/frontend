@@ -1,4 +1,4 @@
-import { MapPin, Calendar, User, Phone, MessageCircle, PawPrint, Trash2, Pencil } from "lucide-react";
+import { MapPin, Calendar, User, Phone, MessageCircle, PawPrint, Trash2, Pencil, PartyPopper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -16,6 +16,8 @@ interface PetDetailViewProps {
   onDelete?: () => void;
   deleteLoading?: boolean;
   deleteError?: string | null;
+  onReunite?: () => void;
+  reuniteLoading?: boolean;
 }
 
 const speciesLabels: Record<string, string> = {
@@ -56,6 +58,8 @@ export function PetDetailView({
   onDelete,
   deleteLoading = false,
   deleteError = null,
+  onReunite,
+  reuniteLoading = false,
 }: PetDetailViewProps) {
   const { user } = useAuth();
   const isOwner = user?.id === pet.reporterId;
@@ -171,6 +175,17 @@ export function PetDetailView({
                 <PawPrint className="h-4 w-4" aria-hidden="true" />
                 Este es tu reporte
               </div>
+              {onReunite && pet.status !== "reunited" && (
+                <Button
+                  onClick={onReunite}
+                  className="w-full gap-2 bg-[hsl(var(--status-reunited))] text-white hover:bg-[hsl(var(--status-reunited))]/90"
+                  size="lg"
+                  disabled={reuniteLoading}
+                >
+                  <PartyPopper className="h-4 w-4" aria-hidden="true" />
+                  {reuniteLoading ? "Actualizando..." : "Marcar como reunida"}
+                </Button>
+              )}
               {onEdit && (
                 <Button
                   onClick={onEdit}
