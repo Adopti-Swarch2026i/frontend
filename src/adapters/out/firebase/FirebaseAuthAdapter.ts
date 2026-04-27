@@ -5,18 +5,21 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   onAuthStateChanged as firebaseOnAuthStateChanged,
-  updateProfile,
+  updateProfile as firebaseUpdateProfile,
 } from "firebase/auth";
 import { auth } from "./firebaseConfig";
 import type { AuthRepository, ProfileUpdate } from "@/domain/ports/out/AuthRepository";
 import type { User } from "@/domain/entities/User";
 import type { User as FirebaseUser } from "firebase/auth";
 
+const PHONE_STORAGE_KEY = "user_phone_";
+
 const mapFirebaseUser = (firebaseUser: FirebaseUser): User => ({
   id: firebaseUser.uid,
   email: firebaseUser.email ?? "",
   displayName: firebaseUser.displayName ?? "",
   photoURL: firebaseUser.photoURL ?? undefined,
+  phone: localStorage.getItem(PHONE_STORAGE_KEY + firebaseUser.uid) ?? undefined,
 });
 
 function requireAuth() {
@@ -46,7 +49,7 @@ export class FirebaseAuthAdapter implements AuthRepository {
       email,
       password
     );
-    await updateProfile(credential.user, { displayName });
+    await firebaseUpdateProfile(credential.user, { displayName });
     return mapFirebaseUser(credential.user);
   }
 
@@ -57,7 +60,13 @@ export class FirebaseAuthAdapter implements AuthRepository {
   async updateProfile(data: ProfileUpdate): Promise<User> {
     const user = requireAuth().currentUser;
     if (!user) throw new Error("No hay usuario autenticado");
-    await updateProfile(user, { displayName: data.displayName });
+    if (data.displayName !== undefined) {
+      await firebaseUpdateProfile(user, { displayName: data.displayName });
+      await user.reload();
+    }
+    if (data.phone !== undefined) {
+      localStorage.setItem(PHONE_STORAGE_KEY + user.uid, data.phone);
+    }
     return mapFirebaseUser(user);
   }
 
